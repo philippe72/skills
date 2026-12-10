@@ -18,9 +18,13 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 **Implementer subagents** should be run in the background where possible for maximum concurrency.
 
+## Ledger
+
+Keep the run's state in a **ledger**, a JSON file under `.scratch/implement-spec/`, as [LEDGER.md](./LEDGER.md) describes. Only you write it, never a subagent, and you write it at the moment a ticket's or wrap-up step's status changes. Compute the frontier from the ledger, not from the tracker's blocked-by state, which lags until tickets close.
+
 ## Steps
 
-1. Read the spec and tickets to understand the task graph.
+1. Read the spec and tickets to understand the task graph, then write the ledger with every ticket `pending`. If a ledger for this spec already exists, resume from it instead, as LEDGER.md describes.
 
 2. (optional) Use an **exploration subagent** to conduct any exploration required by the tickets - relevant codebase files or external documentation. Ensure the exploration subagent can save files - it should save its markdown notes in a directory outside the repo, accessible by all future subagents. This lets **implementer subagents** focus on implementation rather than exploration.
 
@@ -31,12 +35,14 @@ Communication to and from subagents should be sparse. Communicate primarily thro
    - calls the Skill tool with `tdd` to build the ticket;
    - merges the integration branch tip into its own branch before reporting done
 
-5. Once an **implementer subagent** completes, merge its work to the integration branch with a **merger subagent**.
+   Mark the ticket `implementing` in the ledger when its implementer starts, and `implemented` when it reports done.
+
+5. Once an **implementer subagent** completes, merge its work to the integration branch with a **merger subagent**. Mark the ticket `merging` when the merger starts, and `merged` once the merge has landed.
 
 6. If this changes the **frontier** of available tickets, kick off more **implementer subagents** to work on the new tickets. This allows for maximum concurrency.
 
-7. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch. Fix all issues raised by the code review in a single fresh **implementer subagent**.
+7. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch. Fix all issues raised by the code review in a single fresh **implementer subagent**, and merge its work like a ticket's. Record the review and the fix in the ledger's `wrapUp`.
 
-8. If a draft PR exists, rewrite its body (keeping the closing references), comment the code review's reports on it and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
+8. If a draft PR exists, rewrite its body (keeping the closing references), comment the code review's reports on it and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch. Then mark `wrapUp.finish` done.
 
-9. Clean up all **implementer subagent** worktrees.
+9. Clean up all **implementer subagent** worktrees, recording it in `wrapUp.cleanup`.

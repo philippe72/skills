@@ -33,6 +33,12 @@ The tracker decides whether a pull request exists at all. If your tracker closes
 
 Implementers talk to the orchestrator through [context pointers](https://www.aihero.dev/ai-coding-dictionary/context-pointer) (the spec, the ticket, shared exploration notes, earlier commits) rather than pasted summaries. This keeps each subagent's prompt small and leaves room in the orchestrator's window for the graph.
 
+## The ledger
+
+The orchestrator keeps the run's state in a **ledger**: a JSON file at `.scratch/implement-spec/<spec-slug>.json` in the main checkout, holding every ticket with its blocking edges and status (`pending`, `implementing`, `implemented`, `merging`, `merged`), plus the wrap-up steps (review, fix, finish, cleanup). It writes the file at the moment each status changes, and only the orchestrator writes it, never a subagent. A `.gitignore` beside it keeps it out of every commit. [LEDGER.md](../../skills/engineering/implement-spec/LEDGER.md) is the format.
+
+The ledger does three jobs. The orchestrator works out the frontier from it rather than from the tracker. An interrupted run resumes from it instead of starting over. And tools can show the run as it goes: the [spec-progress](../../mods/spec-progress/README.md) mod draws it as a live task graph in a Claude Code pane.
+
 ## Common questions
 
 **How is this different from running `/implement` on each ticket myself?**
@@ -57,7 +63,11 @@ Worktrees don't remove collisions; they postpone them to merge time. A blocking 
 
 **Blocked tickets never start, even after their blocker has merged.**
 
-This is a known problem on GitHub. The tracker's blocked-by count only drops when a blocker *closes*, and tickets typically close when the PR merges, which is the end of the run. The tracker is the right source for the starting graph but a stale one mid-run. Tell the orchestrator to track which tickets have merged into the integration branch itself and compute the frontier from that.
+This is a known problem on GitHub. The tracker's blocked-by count only drops when a blocker *closes*, and tickets typically close when the PR merges, which is the end of the run. The tracker is the right source for the starting graph but a stale one mid-run. The skill now computes the frontier from its ledger, where a ticket counts as in once it is `merged`. If blocked tickets still wait, check that the ledger marks their blockers `merged`.
+
+**A run was interrupted. Do I have to start again?**
+
+No. Run `/implement-spec` on the same spec again. It finds the ledger, checks it against the integration branch and the tracker, and carries on from the frontier it gives.
 
 **Does this replace Sandcastle or an AFK script?**
 
@@ -74,6 +84,7 @@ A worktree holds only what git tracks. Tests that read gitignored fixtures, loca
 - Every ticket's trace shows `tdd` running, with a failing test before the code.
 - Merges into the integration branch are fast-forwards, not conflict resolutions.
 - The run ends on one branch with every ticket resolved, and a PR only if your tracker wanted one.
+- The ledger in `.scratch/implement-spec/` changes as each ticket starts, finishes and merges, and ends with every ticket `merged` and every wrap-up step done.
 
 ## Where it fits
 
