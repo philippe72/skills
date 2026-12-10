@@ -37,9 +37,20 @@ Break the work into **tracer bullet** tickets.
 
 Give each ticket its **blocking edges**: the other tickets that must complete before it can start. A ticket with no blockers can start immediately.
 
+<flips-++>
+There are three additional criteria to optimize the slices, in order of priority:
+- AFK: An orchestrator agent will oversee the implementation of the tickets for a spec, so that the human can get a good night's sleep and return to a finished implementation in the morning. As such, ideally every ticket is implementable AFK, except for cases where an agent cannot continue without additional provided context. In case one or more tickets require, e.g., human verification, collect these in a single 'final phase' ticket at the end of the task graph 
+- Minimize the task graph depth: Prevent creating long ticket chains. The smaller the number of parallel execution phases in the task graph (the task graph depth), the sooner the work is done
+- Minimize merge conflicts: Design each parallel execution phase of tickets for minimal merge conflicts 
+</flips-++>
+
 **Wide refactors are the exception to vertical slicing.** A **wide refactor** is one mechanical change (rename a column, retype a shared symbol) whose **blast radius** fans across the whole codebase, so a single edit breaks thousands of call sites at once and no vertical slice can land green. Don't force it into a tracer bullet; sequence it as **expand–contract**. First expand: add the new form beside the old so nothing breaks. Then migrate the call sites over in batches sized by blast radius (per package, per directory), each batch its own ticket blocked by the expand, keeping CI green batch to batch because the old form still exists. Finally contract: delete the old form once no caller remains, in a ticket blocked by every migrate batch. When even the batches can't stay green alone, keep the sequence but let them share an integration branch that all block a final integrate-and-verify ticket; green is promised only there.
 
 ### 4. Quiz the user
+
+<flips-++>
+Show the task graph ([example](template/task-graph.md))
+</flips-++>
 
 Present the proposed breakdown as a numbered list. For each ticket, show:
 
