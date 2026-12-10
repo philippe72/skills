@@ -1,5 +1,5 @@
 {
-  "name": "mattpocock",
+  "name": "flip-skills",
   "owner": {
     "name": "Matt Pocock",
     "url": "https://www.aihero.dev"
@@ -17,6 +17,17 @@
         "tdd",
         "code-review",
         "grilling"
+      ]
+    },
+    {
+      "name": "spec-progress",
+      "source": "./mods/spec-progress",
+      "description": "A Claude Code pane showing a spec's ticket graph and progress, read from the ledger implement-spec keeps.",
+      "category": "engineering",
+      "keywords": [
+        "implement-spec",
+        "progress",
+        "mod"
       ]
     }
   ]

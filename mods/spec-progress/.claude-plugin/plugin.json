@@ -1,0 +1,7 @@
+{
+  "name": "spec-progress",
+  "version": "0.3.0",
+  "description": "Pane showing a spec's ticket graph and implementation progress, read from the ledger implement-spec keeps",
+  "author": { "name": "Philippe Dirkse" },
+  "types": "./types/index.d.ts"
+}

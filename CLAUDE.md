@@ -10,6 +10,8 @@ Every skill in `engineering/` or `productivity/` (the **promoted** buckets) must
 
 Install commands are copied verbatim from [.agents/install-block.md](./.agents/install-block.md). `.claude-plugin/marketplace.json` is the repo's own marketplace. Every agent except Claude Code installs from it to get automatic updates, and Claude Code uses `claude-plugins-official`. Run `claude plugin validate . --strict` after touching either manifest. [ADR 0002](./.agents/adr/0002-ship-as-a-claude-code-plugin.md) records why.
 
+`mods/` holds Claude Code mods, each its own plugin with its own `.claude-plugin/plugin.json` and version, listed in `.claude-plugin/marketplace.json` beside `mattpocock-skills`. A mod is never part of the `mattpocock-skills` plugin. `mods/spec-progress` renders the ledger `implement-spec` keeps, so a change to [LEDGER.md](./skills/engineering/implement-spec/LEDGER.md) changes the mod's parser and tests with it. Check a mod from its folder with `claude plugin validate .` and `claude plugin test .`, and raise its version for a change to reach installed copies.
+
 Each skill entry in the top-level `README.md` must link the skill name to its `SKILL.md`.
 
 Each bucket folder has a `README.md` that lists every skill in the bucket with a one-line description, with the skill name linked to its `SKILL.md`. The promoted buckets' `README.md`s and the top-level `README.md` group entries into **User-invoked** and **Model-invoked**; non-promoted bucket `README.md`s (`misc/`, `in-progress/`) use a flat list.
