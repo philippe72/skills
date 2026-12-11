@@ -157,10 +157,21 @@ async function refresh($: EngineInterface, force = false): Promise<void> {
     error,
   }))
   if (error !== null && error !== t.error) $.ui.toast(`spec-progress: ${error}`)
-  // A new run's ledger: show it.
+  // A new run's ledger: show it, or retitle the pane already open.
   if (switched && typeof parsed !== 'string' && !isFinished(parsed)) {
-    void $.ui.open({ id: PANE, title: paneTitle(parsed) })
+    void openUnasked($, paneTitle(parsed))
   }
+}
+
+// An open nobody asked for (a timer, a tool call, the session's start) is
+// placed only on a wide terminal (144 columns, 110 once the person opened the
+// pane) and otherwise waits undrawn: say so in the debug log.
+async function openUnasked($: EngineInterface, title: string): Promise<void> {
+  const opened = await $.ui.open({ id: PANE, title }).catch((err: Error) => ({
+    isPlaced: false as const,
+    reason: err.message,
+  }))
+  if (!opened.isPlaced) $.ui.log(`spec-progress: pane not drawn yet: ${opened.reason}`, { to: 'debug' })
 }
 
 // /spec-progress [spec]: reopens the pane, or picks the ledger it shows.
@@ -260,18 +271,22 @@ export const register: Register = on => {
     $.clock.every(POLL_MS, () => void refresh($))
     await refresh($, true)
     const { ledger } = await read($, tracked)
-    if (ledger && !isFinished(ledger)) void $.ui.open({ id: PANE, title: paneTitle(ledger) })
+    if (ledger && !isFinished(ledger)) void openUnasked($, paneTitle(ledger))
 
     return next(e)
   })
 
   on('command.run', { command: 'spec-progress' }, async ($, e) => ({ text: await pick($, e.args) }))
 
-  // A new /implement-spec run: follow the newest ledger, which it is about to write.
+  // A new /implement-spec run: follow the newest ledger, which it is about to
+  // write, and open the pane now. The person's prompt makes this an asked open,
+  // placed at any width; the opens from the poll or a tool call are not.
   on('prompt.submit', async ($, e, next) => {
     if (e.command && /(^|:)implement-spec$/.test(e.command.name)) {
       await update($, tracked, cur => ({ ...cur, isPinned: false }))
-      void refresh($, true)
+      await refresh($, true)
+      const { ledger } = await read($, tracked)
+      await $.ui.open({ id: PANE, title: paneTitle(ledger) })
     }
 
     return next(e)

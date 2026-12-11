@@ -57,12 +57,19 @@ function folder(on: On) {
 }
 
 function world(on: On) {
+  // The panes the mod opened, by title, in order.
+  const opened: string[] = []
   on('command.register', () => ({ value: { command: 'spec-progress' } }))
-  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('ui.open', (_, e) => {
+    opened.push(e.title ?? '')
+    return { value: { isPlaced: true } }
+  })
   on('ui.toast', () => ({ value: undefined }))
+  on('ui.log', () => ({ value: undefined }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('prompt.submit', (_, e) => ({ text: e.text }))
   on('tool.call', () => ({ result: {} }))
-  return { clock: mock.clock(on, { now: 1_700_000_000_000 }), fs: folder(on) }
+  return { clock: mock.clock(on, { now: 1_700_000_000_000 }), fs: folder(on), opened }
 }
 
 // The person running /spec-progress at the prompt.
@@ -162,6 +169,29 @@ test('an invalid write keeps the last good ledger and says what is wrong', async
   fs.write('acme-app-10.json', ledger(['merged', 'merged', 'merged', 'pending']))
   await clock.advance(5_000)
   await pane($, [/3\/7 43%/], [/must be one of|not valid JSON/])
+})
+
+test('/implement-spec opens the pane at once, which fills in when the ledger is written', async ($, on) => {
+  const { clock, fs, opened } = world(on)
+  await start($)
+  expect(opened).toEqual([])
+
+  // Any plugin's prefix: the person's prompt opens it, before any ledger.
+  await $.prompt.submit({
+    text: '/mattpocock-skills:implement-spec 10',
+    command: { name: 'mattpocock-skills:implement-spec', args: '10' },
+    wait: false,
+    origin: { kind: 'composer' },
+  })
+  expect(opened).toEqual(['Spec progress'])
+  await pane($, [/No ledger yet/])
+
+  // The orchestrator writes its ledger: the pane shows it and takes its title.
+  fs.write('acme-app-10.json', ledger(['pending', 'pending', 'pending', 'pending']))
+  await $.tool.call({ tool: 'Write', file_path: '/repo/.scratch/implement-spec/acme-app-10.json', content: '' })
+  await clock.settle()
+  expect(opened.at(-1)).toBe('Spec acme/app#10')
+  await pane($, [/^Offline cache$/, /0\/7 0%/], [/No ledger yet/])
 })
 
 test('the pane follows the newest ledger unless /spec-progress picked one', async ($, on) => {

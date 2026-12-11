@@ -56,11 +56,11 @@ A ledger that does not parse, or breaks the format, leaves the pane on the last 
 
 ## Usage
 
-- `/implement-spec <spec>` makes the pane follow the newest ledger, which the run is about to write; the pane opens once it appears.
+- `/implement-spec <spec>`, with any plugin prefix (`/mattpocock-skills:implement-spec`), opens the pane as you submit it and makes it follow the newest ledger. Until the run writes its ledger, the pane says "No ledger yet"; it fills in once the ledger appears.
 - `/spec-progress` reopens the pane and reads the ledger again. It lists the other ledgers in the folder.
 - `/spec-progress <spec>` picks a ledger and keeps the pane on it: its file name, or its spec as `owner/repo#91`, `app-91`, `91` or the issue's URL.
 
-Without a pick, the pane shows the newest ledger. A session opens the pane by itself when a ledger is there and its run is not finished.
+Without a pick, the pane shows the newest ledger. The mod also opens the pane by itself when a session starts with an unfinished ledger there, or when a new ledger appears. Claude Code places a pane nobody asked for only on a wide terminal (144 columns, or 110 once you have opened this pane yourself), so on a narrower one those opens wait until you run `/spec-progress` or widen the terminal.
 
 ## Install
 
