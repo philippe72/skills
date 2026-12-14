@@ -18,6 +18,10 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 **Implementer subagents** should be run in the background where possible for maximum concurrency.
 
+## Build mode
+
+The user may pass `no-tdd` along with the spec. Without it the run is `tdd`, and each ticket is built in the **build mode** it declares. With `no-tdd`, every ticket is built `direct`. A ticket that declares `direct` is never built test-first, whatever the run. For a ticket that declares no build mode, its implementer classifies it as the `tdd` skill describes and reports the mode it chose.
+
 ## Ledger
 
 Keep the run's state in a **ledger**, a JSON file under `.scratch/implement-spec/`, as [LEDGER.md](./LEDGER.md) describes. Only you write it, never a subagent, and you write it at the moment a ticket's or wrap-up step's status changes. Compute the frontier from the ledger, not from the tracker's blocked-by state, which lags until tickets close.
@@ -32,7 +36,7 @@ Keep the run's state in a **ledger**, a JSON file under `.scratch/implement-spec
 
 4. Use a fresh **implementer subagent** for each ticket, each in its own worktree on its own branch. Each implementer subagent:
    - confirms its worktree is based on the integration branch before starting, and resets onto it if not;
-   - calls the Skill tool with `tdd` to build the ticket;
+   - calls the Skill tool with `tdd` to build the ticket in its build mode;
    - merges the integration branch tip into its own branch before reporting done
 
    Mark the ticket `implementing` in the ledger when its implementer starts, and `implemented` when it reports done.
@@ -41,7 +45,7 @@ Keep the run's state in a **ledger**, a JSON file under `.scratch/implement-spec
 
 6. If this changes the **frontier** of available tickets, kick off more **implementer subagents** to work on the new tickets. This allows for maximum concurrency.
 
-7. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch. Fix all issues raised by the code review in a single fresh **implementer subagent**, and merge its work like a ticket's. Record the review and the fix in the ledger's `wrapUp`.
+7. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch. Fix all issues raised by the code review in a single fresh **implementer subagent**, building each fix in the run's build mode (`direct` for a fix of a kind the `tdd` skill lists), and merge its work like a ticket's. Record the review and the fix in the ledger's `wrapUp`.
 
 8. If a draft PR exists, rewrite its body (keeping the closing references), comment the code review's reports on it and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch. Then mark `wrapUp.finish` done.
 
@@ -53,4 +57,4 @@ Cost is a concern, so depending on a subagent's task, use the following model:
   - exploration, implementation, merging: sonnet
   - review: opus
 
-Print a clear overview (before step 1) which models will be used for which tasks
+Print a clear overview (before step 1) which models will be used for which tasks, and the run's build mode

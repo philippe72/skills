@@ -16,9 +16,20 @@ Reach for it when there is a concrete behaviour to build, with an input and an o
 | The behaviour isn't pinned down yet | [to-spec](https://aihero.dev/skills-to-spec), which also agrees the test seams before any code is written |
 | The question is really the shape of the interface, not the tests | [codebase-design](https://aihero.dev/skills-codebase-design) |
 | You have a [spec](https://www.aihero.dev/ai-coding-dictionary/spec) or [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) and want the whole build run for you | [implement](https://aihero.dev/skills-implement), which drives `tdd` per ticket |
-| Config, wiring, glue, type annotations, straight CRUD delegation | Nothing here fits well; see the open gap below |
+| Config, build, CI, scaffolding, pure styling, a wide-refactor migrate batch, docs | `tdd` in **direct** mode, which it picks for these on its own |
 
-That last row is a real gap. The skill decides *where* the seams go, but nothing in it decides *whether* a change is worth the loop at all. If you run it on a change with no independent source of truth to assert against, you get a test that restates the implementation. That is the tautological anti-pattern the skill warns about, reached from the other direction. It is [issue #746](https://github.com/mattpocock/skills/issues/746), and it is open. Until it closes, you make that call yourself, or write the rule into your `CLAUDE.md`.
+That last row used to be a gap ([issue #746](https://github.com/mattpocock/skills/issues/746)). A change with no independent source of truth to assert against gets a test that restates the implementation, which is the tautological anti-pattern reached from the other direction. The skill now decides *whether* a change is worth the loop, not only where the seams go.
+
+## Build modes
+
+Every change is built in one of two modes:
+
+| Mode | What happens |
+| --- | --- |
+| `tdd` | The red-green loop, one slice at a time. |
+| `direct` | Code first, then tests written from the acceptance criteria and the spec, never from the code. Each test is broken once on purpose to prove it can fail. Changes of the kinds in the row above get no new tests; the typechecker, the build and the existing suite check them. |
+
+The mode comes from the ticket ([to-tickets](https://aihero.dev/skills-to-tickets) sets it, and you confirm it in its quiz) or from the run: start [implement](https://aihero.dev/skills-implement) or [implement-spec](https://aihero.dev/skills-implement-spec) with `no-tdd` and everything is built `direct`. The ticket's `direct` always wins, so no run builds a config change test-first. With no mode given, `tdd` classifies the change against its own list.
 
 ## Prerequisites
 
@@ -82,6 +93,7 @@ No. Run against one ticket, it can propose work that belongs to a sibling ticket
 - Expected values in assertions are literals you can trace to the spec, not values recomputed the way the code computes them.
 - Renaming an internal function breaks nothing in the suite.
 - Mocks appear only at external boundaries (the payment API, the clock) and never around your own modules.
+- A config or styling change goes through without a single new test, and a `direct` build's tests trace back to acceptance criteria rather than to the code's branches.
 
 ## Where it fits
 
