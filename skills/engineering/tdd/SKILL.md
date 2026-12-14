@@ -9,6 +9,27 @@ TDD is the red → green loop. This skill is the reference that makes that loop 
 
 When exploring the codebase, read `GLOSSARY.md` (if it exists) so test names and interface vocabulary match the project's domain language, and respect ADRs in the area you're touching.
 
+## Build mode
+
+Every change is built in one of two **build modes**:
+
+- `tdd`: the red → green loop this skill describes.
+- `direct`: code first, tests after, as [direct.md](direct.md) describes. Follow that file instead of the loop.
+
+Use the build mode you were given, from a ticket or from the run that invoked you. A ticket's `direct` always wins: no run setting builds it with `tdd`. When no build mode was given, classify the change against the list below.
+
+### When not to use TDD
+
+A change of one of these kinds is `direct`, always:
+
+- configuration, build, CI or dependency changes
+- scaffolding or boilerplate with no behavior of its own yet
+- pure UI layout or styling
+- a migrate batch of a wide refactor (expand–contract), where the compiler and the existing tests are the check
+- docs-only changes
+
+What these share is that nothing independent of the code says what the result should be, so a test written first can only restate the implementation: the tautological anti-pattern below. A change that delivers any new behavior is `tdd`, even when it also touches one of these.
+
 ## What a good test is
 
 Tests verify behavior through public interfaces, not implementation details. Code can change entirely; tests shouldn't. A good test reads like a specification: "user can checkout with valid cart" tells you exactly what capability exists, and it survives refactors because it doesn't care about internal structure.

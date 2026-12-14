@@ -42,6 +42,8 @@ There are three additional criteria to optimize the slices, in order of priority
 - AFK: An orchestrator agent will oversee the implementation of the tickets for a spec, so that the human can get a good night's sleep and return to a finished implementation in the morning. As such, ideally every ticket is implementable AFK, except for cases where an agent cannot continue without additional provided context. In case one or more tickets require, e.g., human verification, collect these in a single 'final phase' ticket at the end of the task graph 
 - Minimize the task graph depth: Prevent creating long ticket chains. The smaller the number of parallel execution phases in the task graph (the task graph depth), the sooner the work is done
 - Minimize merge conflicts: Design each parallel execution phase of tickets for minimal merge conflicts 
+
+Give each ticket a **build mode**, `tdd` or `direct`, by classifying it against the "When not to use TDD" list in the `tdd` skill (call the Skill tool with `tdd` to read it). A ticket of a listed kind is `direct`; any other ticket is `tdd`. The implementer builds the ticket in that mode, so a `direct` ticket is never built test-first.
 </flips-++>
 
 **Wide refactors are the exception to vertical slicing.** A **wide refactor** is one mechanical change (rename a column, retype a shared symbol) whose **blast radius** fans across the whole codebase, so a single edit breaks thousands of call sites at once and no vertical slice can land green. Don't force it into a tracer bullet; sequence it as **expand–contract**. First expand: add the new form beside the old so nothing breaks. Then migrate the call sites over in batches sized by blast radius (per package, per directory), each batch its own ticket blocked by the expand, keeping CI green batch to batch because the old form still exists. Finally contract: delete the old form once no caller remains, in a ticket blocked by every migrate batch. When even the batches can't stay green alone, keep the sequence but let them share an integration branch that all block a final integrate-and-verify ticket; green is promised only there.
@@ -57,12 +59,18 @@ Present the proposed breakdown as a numbered list. For each ticket, show:
 - **Title**: short descriptive name
 - **Blocked by**: which other tickets (if any) must complete first
 - **What it delivers**: the end-to-end behaviour this ticket makes work
+<flips-++>
+- **Build mode**: `tdd` or `direct`, and for `direct` the listed kind it matches
+</flips-++>
 
 Ask the user:
 
 - Does the granularity feel right? (too coarse / too fine)
 - Are the blocking edges correct: does each ticket only depend on tickets that genuinely gate it?
 - Should any tickets be merged or split further?
+<flips-++>
+- Is each ticket's build mode right?
+</flips-++>
 
 Iterate until the user approves the breakdown.
 
@@ -85,6 +93,8 @@ Do NOT close or modify any parent issue.
 
 **Blocked by:** the numbers/titles of the tickets that gate this one, or "None (can start immediately)".
 
+**Build mode:** `tdd` or `direct`.
+
 **Status:** ready-for-agent
 
 - [ ] Acceptance criterion 1
@@ -106,6 +116,10 @@ The end-to-end behaviour this ticket makes work, from the user's perspective, no
 
 - [ ] Criterion 1
 - [ ] Criterion 2
+
+## Build mode
+
+`tdd` or `direct`.
 
 ## Blocked by
 
