@@ -54,7 +54,17 @@ Keep the run's state in a **ledger**, a JSON file under `.scratch/implement-spec
 ### Models
 
 Cost is a concern, so depending on a subagent's task, use the following model:
-  - exploration, implementation, merging: sonnet
+  - exploration, merging: sonnet
   - review: opus
+  - implementation: by the ticket's **difficulty tier**, below
 
-Print a clear overview (before step 1) which models will be used for which tasks, and the run's build mode
+An implementer's model follows from the ticket's difficulty tier:
+  - `routine`: haiku if the ticket is built `direct`, otherwise sonnet
+  - `standard`: sonnet
+  - `hard`: opus
+
+A ticket with no tier is `standard`. The user may name a model for implementers, which then replaces the tiers for every ticket. Use fable only when the user asks for it.
+
+If an implementer fails or gets stuck, retry the ticket once, a tier up (`routine` to `standard`, `standard` to `hard`), before reporting it. The fix subagent in step 7 is `standard`.
+
+Print a clear overview (before step 1) which models will be used for which tasks, each ticket's model, and the run's build mode

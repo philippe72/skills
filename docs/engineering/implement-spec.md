@@ -33,6 +33,18 @@ The tracker decides whether a pull request exists at all. If your tracker closes
 
 Implementers talk to the orchestrator through [context pointers](https://www.aihero.dev/ai-coding-dictionary/context-pointer) (the spec, the ticket, shared exploration notes, earlier commits) rather than pasted summaries. This keeps each subagent's prompt small and leaves room in the orchestrator's window for the graph.
 
+## Models
+
+Cost is a concern, so the model follows the task. Exploration and merging run on sonnet, and the final review on opus. Each implementer's model follows its ticket's **difficulty** tier from [to-tickets](https://aihero.dev/skills-to-tickets):
+
+| Tier | Model |
+| --- | --- |
+| `routine` | haiku if the ticket is built `direct`, otherwise sonnet |
+| `standard` (also tickets with no tier) | sonnet |
+| `hard` | opus |
+
+Name a model when you start the run and it replaces the tiers for every ticket. Fable is used only when you ask for it. An implementer that fails or gets stuck is retried once, a tier up, before the run reports the ticket. The run prints which model each ticket gets before it starts.
+
 ## The ledger
 
 The orchestrator keeps the run's state in a **ledger**: a JSON file at `.scratch/implement-spec/<spec-slug>.json` in the main checkout, holding every ticket with its blocking edges and status (`pending`, `implementing`, `implemented`, `merging`, `merged`), plus the wrap-up steps (review, fix, finish, cleanup). It writes the file at the moment each status changes, and only the orchestrator writes it, never a subagent. A `.gitignore` beside it keeps it out of every commit. [LEDGER.md](../../skills/engineering/implement-spec/LEDGER.md) is the format.
@@ -79,6 +91,7 @@ A worktree holds only what git tracks. Tests that read gitignored fixtures, loca
 
 ## It's working if
 
+- The overview before the run lists a model for every ticket, with the `routine` tickets on the cheaper one.
 - Several implementers are running at once whenever the graph allows, not one after another.
 - A ticket starts as soon as its last blocker lands on the integration branch, not when the whole run ends.
 - Every ticket's trace shows `tdd` running, with a failing test before the code on a `tdd` ticket and none on a `direct` one.
