@@ -46,3 +46,11 @@ Keep the run's state in a **ledger**, a JSON file under `.scratch/implement-spec
 8. If a draft PR exists, rewrite its body (keeping the closing references), comment the code review's reports on it and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch. Then mark `wrapUp.finish` done.
 
 9. Clean up all **implementer subagent** worktrees, recording it in `wrapUp.cleanup`.
+
+### Models
+
+Cost is a concern, so depending on a subagent's task, use the following model:
+  - exploration, implementation, merging: sonnet
+  - review: opus
+
+Print a clear overview (before step 1) which models will be used for which tasks
