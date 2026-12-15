@@ -65,12 +65,12 @@ Show the task graph ([example](template/task-graph.md))
 Present the proposed breakdown as a numbered list. For each ticket, show:
 
 - **Title**: short descriptive name
+<flips-++>
+- **Difficulty**: `routine`, `standard` or `hard`, with a one-line reason
+- **Build mode**: `tdd` or `direct`, and for `direct` the listed kind it matches
+</flips-++>
 - **Blocked by**: which other tickets (if any) must complete first
 - **What it delivers**: the end-to-end behaviour this ticket makes work
-<flips-++>
-- **Build mode**: `tdd` or `direct`, and for `direct` the listed kind it matches
-- **Difficulty**: `routine`, `standard` or `hard`, with a one-line reason
-</flips-++>
 
 Ask the user:
 

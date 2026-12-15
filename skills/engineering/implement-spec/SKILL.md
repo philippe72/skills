@@ -1,6 +1,6 @@
 ---
 name: implement-spec
-description: "Implement the result of /to-spec and /to-tickets in code."
+description: "Implement the result of /to-spec and /to-tickets in code. Use 'no-tdd' to disable tdd (testphase: does the token saving outweight the potential quality loss)"
 disable-model-invocation: true
 ---
 
