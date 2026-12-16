@@ -26,7 +26,7 @@ You invoke this by typing `/implement-spec`, and the agent won't reach for it on
 Everything lands on one branch. Each implementer:
 
 1. confirms its worktree is based on the integration branch before it starts,
-2. builds its ticket with [tdd](https://aihero.dev/skills-tdd), in the ticket's build mode: red-green one slice at a time, or `direct` (code first, tests from the acceptance criteria after) for the kinds of ticket where test-first fits poorly,
+2. builds its ticket with the run's testing strategy, [tdd](https://aihero.dev/skills-tdd) (red-green one slice at a time) or [odd](https://aihero.dev/skills-odd) (built freely, finishing with a test for every acceptance criterion), writing no new tests for a ticket labeled `Tests: none`,
 3. merges the integration branch tip into its own branch before reporting done, so landing it is a fast-forward.
 
 The tracker decides whether a pull request exists at all. If your tracker closes work through PRs, or you ask for one, the skill opens a draft PR after the first merge. At the end it rewrites the PR body, comments the code review's reports on the PR and marks it ready. Otherwise the run stops on the integration branch with every ticket resolved the way your tracker closes work, which works fully offline against a local markdown tracker.
@@ -39,7 +39,7 @@ Cost is a concern, so the model follows the task. Exploration and merging run on
 
 | Tier | Model |
 | --- | --- |
-| `routine` | haiku if the ticket is built `direct`, otherwise sonnet |
+| `routine` | haiku if the run is `odd` or the ticket is labeled `Tests: none`, otherwise sonnet |
 | `standard` (also tickets with no tier) | sonnet |
 | `hard` | opus |
 
@@ -65,9 +65,9 @@ No, not any more. One user who liked the in-progress version had exactly this co
 
 Both happen when `code-review` runs anywhere other than the one point the skill gives it. It compares the code against the whole spec, so it only makes sense once every ticket has landed. If it runs mid-run, every unbuilt ticket reads as a failure. The agent then builds that ticket, and that triggers another review. At the end, the skill runs `code-review` once and sends every finding to one fix subagent, but it doesn't yet say when to stop after that fix. One user reported a five-ticket feature where "the review and fix loop took roughly four hours". If you see a second broad review start, tell it to run focused checks for the fixed findings and stop. Expect that first review to find real problems. The run's output is a draft that the review completes, not something to ship on its own.
 
-**Does it drive tdd like implement does?**
+**Does it follow the testing strategy like implement does?**
 
-It does now, though it didn't at first. Users running the in-progress version noticed that "the implementer subagents don't inherit the /tdd directive", so red-green stopped as soon as they scaled up from one ticket to a whole spec. Each implementer now builds its ticket with `tdd`. There is still no step where you agree seams interactively, as there is in an `implement` session, so name the seams in the spec or the tickets if you want them pinned. Not every ticket goes red-green, though. A ticket that [to-tickets](https://aihero.dev/skills-to-tickets) marked `direct` (config, scaffolding, styling, a wide-refactor batch, docs) is built code-first, and starting the run as `/implement-spec <spec> no-tdd` builds every ticket that way.
+Yes. You pass `tdd` or `odd` with the spec, and if you pass neither it asks before doing anything else. Each implementer builds its ticket with that strategy. There is still no step where you agree seams interactively, as there is in an `implement` session, so name the seams in the spec or the tickets if you want them pinned. A ticket that [to-tickets](https://aihero.dev/skills-to-tickets) labeled `Tests: none` (config, scaffolding, styling, a wide-refactor batch, docs) gets no new tests under either strategy.
 
 **Two implementers running in parallel collided on the same file, or picked different names for the same thing.**
 
@@ -94,7 +94,8 @@ A worktree holds only what git tracks. Tests that read gitignored fixtures, loca
 - The overview before the run lists a model for every ticket, with the `routine` tickets on the cheaper one.
 - Several implementers are running at once whenever the graph allows, not one after another.
 - A ticket starts as soon as its last blocker lands on the integration branch, not when the whole run ends.
-- Every ticket's trace shows `tdd` running, with a failing test before the code on a `tdd` ticket and none on a `direct` one.
+- It asks which testing strategy to use, `tdd` or `odd`, if you did not pass one.
+- Every ticket's trace shows the run's strategy running, and each ticket's report says whether tests were written. On a `tdd` run a failing test comes before the code; on an `odd` run every acceptance criterion has a test by the end.
 - Merges into the integration branch are fast-forwards, not conflict resolutions.
 - The run ends on one branch with every ticket resolved, and a PR only if your tracker wanted one.
 - The ledger in `.scratch/implement-spec/` changes as each ticket starts, finishes and merges, and ends with every ticket `merged` and every wrap-up step done.

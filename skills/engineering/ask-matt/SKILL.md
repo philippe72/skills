@@ -27,7 +27,7 @@ The route most work travels. You have an idea and want it built.
      - **`/implement-spec`** for the whole spec in one run. It reads the tickets as a **task graph**, runs implementer subagents across the ready **frontier** in parallel, and lands everything on one **integration branch**. Reach for it when you'd rather orchestrate the build than drive each ticket yourself.
    - **No** → **`/implement`** right here, in the same context window.
 
-   Either way, the code gets built by driving **`/tdd`** (one red-green slice at a time) and closes out with **`/code-review`**. Tickets `/to-tickets` marked `direct` (config, scaffolding, styling, wide-refactor batches, docs), and every ticket on a run you start with `no-tdd`, go through `/tdd`'s direct mode instead: code first, then tests drawn from the acceptance criteria. `/code-review` is a two-axis review (Standards + Spec) of the diff. `/implement` runs both per ticket; `/implement-spec`'s implementers each drive `/tdd`, and it runs one `/code-review` over the integration branch. Reach for **`/tdd`** on its own when you just want to build a concrete behaviour test-first without a full spec, and **`/code-review`** on its own whenever you want to review a branch or PR against a fixed point.
+   Either way, you choose the **testing strategy** when you start the build, by passing `tdd` or `odd` to `/implement` or `/implement-spec`. **`/tdd`** builds one red-green slice at a time; **`/odd`** (outcome driven development) builds in whatever order suits the work, then finishes with a test for every acceptance criterion, drawn from the requirement. Both follow the standards in **`/testing`**, including which tickets need no new tests at all (config, scaffolding, styling, wide-refactor batches, docs): `/to-tickets` labels each ticket `required` or `none`. The build closes out with **`/code-review`**, a two-axis review (Standards + Spec) of the diff. `/implement` runs both per ticket; `/implement-spec`'s implementers each drive the run's strategy, and it runs one `/code-review` over the integration branch. Reach for **`/tdd`** or **`/odd`** on its own when you just want to build a concrete behaviour without a full spec, and **`/code-review`** on its own whenever you want to review a branch or PR against a fixed point.
 
    When the work goes up as a pull request, **`/pr`** shapes the body: the smallest visual that shows the change, before/after evidence that it works, and a one-way or two-way door call. It's model-invoked, so the agent reaches for it whenever it writes a PR.
 
@@ -61,10 +61,11 @@ Not feature work, just upkeep.
 
 ## Vocabulary underneath
 
-Two model-invoked references that run *beneath* the other skills, each the single source of truth for its vocabulary. Reach for them directly when the **words**, not the process, are the problem; or let the skills above pull them in.
+Three model-invoked references that run *beneath* the other skills, each the single source of truth for its subject. Reach for them directly when the **words**, not the process, are the problem; or let the skills above pull them in.
 
 - **`/domain-modeling`**: sharpen the project's *domain* language: challenge a fuzzy term, resolve an overloaded word ("account" doing three jobs), record a hard-to-reverse decision as an ADR. It's the active discipline `/grill-with-docs` drives to keep `GLOSSARY.md` a clean glossary.
-- **`/codebase-design`** is the deep-module vocabulary (module, interface, depth, seam, adapter, leverage, locality) for designing a module's *shape*: a lot of behaviour behind a small interface at a clean seam. `/tdd` and `/improve-codebase-architecture` both speak it.
+- **`/codebase-design`** is the deep-module vocabulary (module, interface, depth, seam, adapter, leverage, locality) for designing a module's *shape*: a lot of behaviour behind a small interface at a clean seam. `/testing` and `/improve-codebase-architecture` both speak it.
+- **`/testing`** is the shared standard for tests: what a good test is, where tests go (pre-agreed seams), the anti-patterns, and when a change needs no new tests. `/tdd` and `/odd` each add their own process on top, and `/to-tickets` uses it to label tickets.
 
 ## Phase boundaries
 

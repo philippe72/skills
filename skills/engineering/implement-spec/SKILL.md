@@ -1,6 +1,6 @@
 ---
 name: implement-spec
-description: "Implement the result of /to-spec and /to-tickets in code. Use 'no-tdd' to disable tdd (testphase: does the token saving outweight the potential quality loss)"
+description: "Implement the result of /to-spec and /to-tickets in code. Pass the testing strategy, `tdd` or `odd`."
 disable-model-invocation: true
 ---
 
@@ -18,9 +18,9 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 **Implementer subagents** should be run in the background where possible for maximum concurrency.
 
-## Build mode
+## Testing strategy
 
-The user may pass `no-tdd` along with the spec. Without it the run is `tdd`, and each ticket is built in the **build mode** it declares. With `no-tdd`, every ticket is built `direct`. A ticket that declares `direct` is never built test-first, whatever the run. For a ticket that declares no build mode, its implementer classifies it as the `tdd` skill describes and reports the mode it chose.
+The user must choose the run's **testing strategy**, `tdd` or `odd`, by passing it with the spec. If they passed neither, ask which to use with the AskUserQuestion tool, offering both with no preselected option, and wait for the answer before doing anything else. Every ticket is built with the run's strategy. A ticket's `Tests` label says whether it needs new tests, as the `testing` skill describes.
 
 ## Ledger
 
@@ -36,8 +36,8 @@ Keep the run's state in a **ledger**, a JSON file under `.scratch/implement-spec
 
 4. Use a fresh **implementer subagent** for each ticket, each in its own worktree on its own branch. Each implementer subagent:
    - confirms its worktree is based on the integration branch before starting, and resets onto it if not;
-   - calls the Skill tool with `tdd` to build the ticket in its build mode;
-   - merges the integration branch tip into its own branch before reporting done
+   - calls the Skill tool with the run's strategy, `tdd` or `odd`, to build the ticket;
+   - merges the integration branch tip into its own branch before reporting done, and reports whether it wrote tests, and why when it wrote none
 
    Mark the ticket `implementing` in the ledger when its implementer starts, and `implemented` when it reports done.
 
@@ -45,7 +45,7 @@ Keep the run's state in a **ledger**, a JSON file under `.scratch/implement-spec
 
 6. If this changes the **frontier** of available tickets, kick off more **implementer subagents** to work on the new tickets. This allows for maximum concurrency.
 
-7. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch. Fix all issues raised by the code review in a single fresh **implementer subagent**, building each fix in the run's build mode (`direct` for a fix of a kind the `tdd` skill lists), and merge its work like a ticket's. Record the review and the fix in the ledger's `wrapUp`.
+7. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch. Fix all issues raised by the code review in a single fresh **implementer subagent**, building each fix with the run's strategy, and merge its work like a ticket's. Record the review and the fix in the ledger's `wrapUp`.
 
 8. If a draft PR exists, rewrite its body (keeping the closing references), comment the code review's reports on it and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch. Then mark `wrapUp.finish` done.
 
@@ -59,7 +59,7 @@ Cost is a concern, so depending on a subagent's task, use the following model:
   - implementation: by the ticket's **difficulty tier**, below
 
 An implementer's model follows from the ticket's difficulty tier:
-  - `routine`: haiku if the ticket is built `direct`, otherwise sonnet
+  - `routine`: haiku if the run is `odd` or the ticket is labeled `Tests: none`, otherwise sonnet
   - `standard`: sonnet
   - `hard`: opus
 
@@ -67,4 +67,4 @@ A ticket with no tier is `standard`. The user may name a model for implementers,
 
 If an implementer fails or gets stuck, retry the ticket once, a tier up (`routine` to `standard`, `standard` to `hard`), before reporting it. The fix subagent in step 7 is `standard`.
 
-Print a clear overview (before step 1) which models will be used for which tasks, each ticket's model, and the run's build mode
+Print a clear overview (before step 1) which models will be used for which tasks, each ticket's model, and the run's testing strategy

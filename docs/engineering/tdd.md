@@ -1,6 +1,6 @@
 ## What it does
 
-`tdd` builds a feature or fixes a bug test-first: one failing test, then just enough code to pass it, then the next behaviour. It carries the standards that make that loop produce tests worth keeping: what a good test is, where tests go, what mocks are for, and the three anti-patterns that make a suite worthless.
+`tdd` builds a feature or fixes a bug test-first: one failing test, then just enough code to pass it, then the next behaviour. It is the red-green loop, and it leans on [testing](https://aihero.dev/skills-testing) for the standards that make that loop produce tests worth keeping: what a good test is, where tests go, what mocks are for, and the anti-patterns that make a suite worthless.
 
 It writes no test at a seam you have not agreed to first. Before any test exists, it names the public boundaries it intends to test at and stops for your confirmation. Testing effort is finite, and this step spends it on the critical paths instead of on every edge case. `tdd` is also a **reference**, not a driver. It contains the rules of the loop, and something else (you, or [implement](https://aihero.dev/skills-implement)) runs the [session](https://www.aihero.dev/ai-coding-dictionary/session) that applies them.
 
@@ -8,52 +8,28 @@ It writes no test at a seam you have not agreed to first. Before any test exists
 
 Type `/tdd`, or the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) reaches for it automatically when a task fits: building a feature or fixing a bug test-first, or when you say "red-green-refactor".
 
-Reach for it when there is a concrete behaviour to build, with an input and an observable output, and you want tests that survive a refactor.
+Reach for it when there is a concrete behaviour to build, with an input and an observable output, and you want a failing test to lead the way.
 
 | Your situation | Where to go |
 | --- | --- |
-| A behaviour with defined inputs and outputs (business logic, a request/response contract, a transformation, validation) | `tdd` |
+| A behaviour with defined inputs and outputs (business logic, a request/response contract, a transformation, validation), built test-first | `tdd` |
+| The same behaviour, built in whatever order suits and proved by tests at the end | [odd](https://aihero.dev/skills-odd) |
 | The behaviour isn't pinned down yet | [to-spec](https://aihero.dev/skills-to-spec), which also agrees the test seams before any code is written |
 | The question is really the shape of the interface, not the tests | [codebase-design](https://aihero.dev/skills-codebase-design) |
-| You have a [spec](https://www.aihero.dev/ai-coding-dictionary/spec) or [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) and want the whole build run for you | [implement](https://aihero.dev/skills-implement), which drives `tdd` per ticket |
-| Config, build, CI, scaffolding, pure styling, a wide-refactor migrate batch, docs | `tdd` in **direct** mode, which it picks for these on its own |
-
-That last row used to be a gap ([issue #746](https://github.com/mattpocock/skills/issues/746)). A change with no independent source of truth to assert against gets a test that restates the implementation, which is the tautological anti-pattern reached from the other direction. The skill now decides *whether* a change is worth the loop, not only where the seams go.
-
-## Build modes
-
-Every change is built in one of two modes:
-
-| Mode | What happens |
-| --- | --- |
-| `tdd` | The red-green loop, one slice at a time. |
-| `direct` | Code first, then tests written from the acceptance criteria and the spec, never from the code. Each test is broken once on purpose to prove it can fail. Changes of the kinds in the row above get no new tests; the typechecker, the build and the existing suite check them. |
-
-The mode comes from the ticket ([to-tickets](https://aihero.dev/skills-to-tickets) sets it, and you confirm it in its quiz) or from the run: start [implement](https://aihero.dev/skills-implement) or [implement-spec](https://aihero.dev/skills-implement-spec) with `no-tdd` and everything is built `direct`. The ticket's `direct` always wins, so no run builds a config change test-first. With no mode given, `tdd` classifies the change against its own list.
+| You have a [spec](https://www.aihero.dev/ai-coding-dictionary/spec) or [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) and want the whole build run for you | [implement](https://aihero.dev/skills-implement), which drives `tdd` per ticket when you choose it |
+| Config, build, CI, scaffolding, pure styling, a wide-refactor migrate batch, docs | Nothing to run: [testing](https://aihero.dev/skills-testing) says these need no new tests, and `tdd` skips its loop for them |
 
 ## Prerequisites
 
-[codebase-design](https://aihero.dev/skills-codebase-design) needs to be installed. `tdd` used to carry its own deep-module and interface-design notes; v1.0 deleted them in favour of the shared skill, and `tdd` now uses its interface-design vocabulary. Nothing else; the skill is [stateless](https://www.aihero.dev/ai-coding-dictionary/stateless) and writes no files of its own.
+[testing](https://aihero.dev/skills-testing) and [codebase-design](https://aihero.dev/skills-codebase-design) need to be installed. `tdd` calls `testing` first, and `testing` calls `codebase-design` for the interface-design vocabulary. Nothing else; the skill is [stateless](https://www.aihero.dev/ai-coding-dictionary/stateless) and writes no files of its own.
 
-## The loop, and the seam it runs at
-
-The skill rests on three terms.
+## The loop
 
 **Red-green.** Write the failing test, then only enough code to pass it. Do not write code for the test after next. There is no refactor phase. The skill dropped it in June 2026 because agents almost never performed it, and because review and implementation work better as separate sessions. Refactoring belongs to [code-review](https://aihero.dev/skills-code-review).
 
-**Vertical slice.** Write one test at one seam, then the minimal implementation, then repeat. The first cycle is a **tracer bullet** that proves a single path end to end. The opposite is horizontal slicing: all the tests first, then all the code. Tests written in bulk verify *imagined* behaviour. They check the shape of things rather than what a user does, and they commit you to a test structure before you understand the implementation.
+**Vertical slice.** One seam, one test, then the minimal implementation, then repeat. Each cycle is a **tracer bullet** that responds to what the last one taught you. The opposite is horizontal slicing: all the tests first, then all the code. Tests written in bulk verify *imagined* behaviour. They check the shape of things rather than what a user does.
 
 **Pre-agreed seam.** A seam is the public boundary you observe behaviour at without reaching inside. The rule has no exceptions. No test goes at an unconfirmed seam. In the full chain the seams are agreed earlier, during [to-spec](https://aihero.dev/skills-to-spec): "`/tdd` is told to only work at pre-agreed test seams, `/code-review` checks that only agreed-upon test seams were used." Invoked on its own, `tdd` asks you directly.
-
-The three anti-patterns it is written to prevent:
-
-| Anti-pattern | The tell |
-| --- | --- |
-| Implementation-coupled | The test breaks when you rename an internal function, though behaviour did not change. Mocked internal collaborators, asserted call counts, database queries used to verify instead of the interface. |
-| Tautological | The expected value is computed the way the code computes it, so the test passes by construction. Expected values have to come from somewhere else: a known-good literal, a worked example, the spec. |
-| Horizontal slicing | A batch of tests landed before any implementation. |
-
-Mocks are for system boundaries only: external APIs, time, randomness, sometimes the filesystem or the database. Never mock your own modules.
 
 ## Common questions
 
@@ -75,7 +51,7 @@ Usually not, and the skill will not stop it. A user reported the agent writing a
 
 **Does `/tdd` replace `/implement`, or the course's `/do-work`?**
 
-No. `/tdd` documents the methodology; `/implement` is a simple work→feedback→commit loop and is the direct stand-in for `/do-work`. The course's single `/do-work` step is now split across `/implement`, `/tdd` and `/code-review`. If you are asking which one to run against a ticket, the answer is almost always `/implement`.
+No. `/tdd` documents the methodology; `/implement` is a simple work→feedback→commit loop and is the direct stand-in for `/do-work`. The course's single `/do-work` step is now split across `/implement`, `/tdd` and `/code-review`. If you are asking which one to run against a ticket, the answer is almost always `/implement`, passing `tdd` as its testing strategy.
 
 **Where did the deep-modules and interface-design guidance go?**
 
@@ -93,7 +69,7 @@ No. Run against one ticket, it can propose work that belongs to a sibling ticket
 - Expected values in assertions are literals you can trace to the spec, not values recomputed the way the code computes them.
 - Renaming an internal function breaks nothing in the suite.
 - Mocks appear only at external boundaries (the payment API, the clock) and never around your own modules.
-- A config or styling change goes through without a single new test, and a `direct` build's tests trace back to acceptance criteria rather than to the code's branches.
+- A config or styling change goes through without a single new test and without a red-green loop.
 
 ## Where it fits
 
@@ -103,4 +79,4 @@ No. Run against one ticket, it can propose work that belongs to a sibling ticket
 grill-with-docs → to-spec → to-tickets → implement → code-review → retro
 ```
 
-[to-spec](https://aihero.dev/skills-to-spec) agrees the test seams up front, [implement](https://aihero.dev/skills-implement) drives `tdd` per ticket, and [code-review](https://aihero.dev/skills-code-review) checks afterwards that only the agreed seams were used, and owns the refactoring `tdd` no longer does. Its other neighbour is [codebase-design](https://aihero.dev/skills-codebase-design), the shared source of the seam and deep-module vocabulary that `tdd` uses. You can also reach for it on its own, whenever there is a concrete behaviour to build and no full spec in play. When you are unsure which skill fits your situation, [ask-matt](https://aihero.dev/skills-ask-matt) routes you.
+[to-spec](https://aihero.dev/skills-to-spec) agrees the test seams up front, [implement](https://aihero.dev/skills-implement) drives `tdd` per ticket when you choose it as the testing strategy, and [code-review](https://aihero.dev/skills-code-review) checks afterwards that only the agreed seams were used, and owns the refactoring `tdd` doesn't do. Its siblings are [odd](https://aihero.dev/skills-odd), the code-first strategy, and [testing](https://aihero.dev/skills-testing), the standards both share. You can also reach for it on its own, whenever there is a concrete behaviour to build and no full spec in play. When you are unsure which skill fits your situation, [ask-matt](https://aihero.dev/skills-ask-matt) routes you.

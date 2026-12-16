@@ -43,7 +43,7 @@ There are three additional criteria to optimize the slices, in order of priority
 - Minimize the task graph depth: Prevent creating long ticket chains. The smaller the number of parallel execution phases in the task graph (the task graph depth), the sooner the work is done
 - Minimize merge conflicts: Design each parallel execution phase of tickets for minimal merge conflicts 
 
-Give each ticket a **build mode**, `tdd` or `direct`, by classifying it against the "When not to use TDD" list in the `tdd` skill (call the Skill tool with `tdd` to read it). A ticket of a listed kind is `direct`; any other ticket is `tdd`. The implementer builds the ticket in that mode, so a `direct` ticket is never built test-first.
+Give each ticket a **tests label**, `required` or `none (<kind>)`, by applying "When a change needs tests" in the `testing` skill (call the Skill tool with `testing` to read it) to the ticket's acceptance criteria. The implementer follows the label, as that skill's "Ticket labels" section describes.
 
 Give each ticket a **difficulty tier** too, which the run uses to pick the implementer's model. You know things the orchestrator will not: what was contentious in the design, what is novel, what cuts across modules. Judge how much reasoning the ticket takes, not how large it is:
 
@@ -59,7 +59,7 @@ Name the tier, never a model: tickets outlive the harness, and the run decides w
 ### 4. Quiz the user
 
 <flips-++>
-Show the task graph ([example](template/task-graph.md))
+Show the task graph ([example](template/task-graph.md)), followed by a table with columns <ticket number>.<ticket title>, difficulty, tests.
 </flips-++>
 
 Present the proposed breakdown as a numbered list. For each ticket, show:
@@ -67,7 +67,7 @@ Present the proposed breakdown as a numbered list. For each ticket, show:
 - **Title**: short descriptive name
 <flips-++>
 - **Difficulty**: `routine`, `standard` or `hard`, with a one-line reason
-- **Build mode**: `tdd` or `direct`, and for `direct` the listed kind it matches
+- **Tests**: `required`, or `none (<kind>)` naming the kind of change it is
 </flips-++>
 - **Blocked by**: which other tickets (if any) must complete first
 - **What it delivers**: the end-to-end behaviour this ticket makes work
@@ -78,7 +78,7 @@ Ask the user:
 - Are the blocking edges correct: does each ticket only depend on tickets that genuinely gate it?
 - Should any tickets be merged or split further?
 <flips-++>
-- Is each ticket's build mode right?
+- Is each ticket's tests label right?
 - Is each ticket's difficulty right?
 </flips-++>
 
@@ -103,7 +103,7 @@ Do NOT close or modify any parent issue.
 
 **Blocked by:** the numbers/titles of the tickets that gate this one, or "None (can start immediately)".
 
-**Build mode:** `tdd` or `direct`.
+**Tests:** `required` or `none (<kind>)`.
 
 **Difficulty:** `routine`, `standard` or `hard`.
 
@@ -129,9 +129,9 @@ The end-to-end behaviour this ticket makes work, from the user's perspective, no
 - [ ] Criterion 1
 - [ ] Criterion 2
 
-## Build mode
+## Tests
 
-`tdd` or `direct`.
+`required` or `none (<kind>)`.
 
 ## Difficulty
 

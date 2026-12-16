@@ -1,0 +1,3 @@
+interface:
+  display_name: "ODD"
+  short_description: "Outcome driven development: build freely, prove every criterion with tests"
